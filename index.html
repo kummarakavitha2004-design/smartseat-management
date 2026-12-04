@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Seating Management</title>
+    <title>Smart Seating by Kavitha</title>
     <style>
         body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 20px; }
         h1 { color: #333; }
@@ -18,15 +18,20 @@
         .green { background-color: #4CAF50; }
         .red { background-color: #f44336; }
         .blue { background-color: #2196F3; }
-        button { padding: 10px 20px; font-size: 16px; background-color: #000; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        button:hover { background-color: #444; }
-        #message { margin-top: 15px; font-weight: bold; }
+        .info { margin: 15px 0; font-size: 18px; font-weight: bold; background: #fff; padding: 10px 20px; border-radius: 8px; box-shadow: 0px 2px 5px rgba(0,0,0,0.1); }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        button { padding: 10px 20px; font-size: 16px; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-book { background-color: #000; }
+        .btn-book:hover { background-color: #444; }
+        .btn-cancel { background-color: #ff9800; }
+        .btn-cancel:hover { background-color: #e68a00; }
+        #message { margin-top: 15px; font-weight: bold; font-size: 16px; }
     </style>
 </head>
 <body>
 
-    <h1>Smart Seat Management</h1>
-    <p>Please select your seats below:</p>
+    <h1>Smart Seat Management by Kavitha</h1>
+    <p>Seat Price: <b>₹150</b> | Please select your seats below:</p>
 
     <div class="container">
         <div class="legend">
@@ -36,16 +41,30 @@
         </div>
 
         <div class="seating-grid" id="seat-grid">
-            <!-- Seats will be added here automatically -->
+            <!-- Seats will be generated here -->
         </div>
 
-        <button onclick="bookSeats()">Book Selected Seats</button>
+        <div class="info">
+            Selected Seats: <span id="count" style="color:#2196F3;">0</span> | 
+            Total Price: <span style="color:#4CAF50;">₹<span id="total">0</span></span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-book" onclick="bookSeats()">Book Tickets</button>
+            <button class="btn-cancel" onclick="cancelTickets()">Cancel My Tickets</button>
+        </div>
+        
         <p id="message"></p>
     </div>
 
     <script>
         const grid = document.getElementById('seat-grid');
-        const totalSeats = 25; // Creating 25 seats
+        const countDisplay = document.getElementById('count');
+        const totalDisplay = document.getElementById('total');
+        const messageDisplay = document.getElementById('message');
+        const ticketPrice = 150;
+        const totalSeats = 25; 
+        let myBookedSeats = []; // Array to track your booked seats
 
         // Code to generate seats
         for (let i = 1; i <= totalSeats; i++) {
@@ -56,37 +75,69 @@
             // Randomly marking some seats as occupied for demo purposes
             if (Math.random() < 0.3) {
                 seat.classList.add('occupied');
-            } else {
-                seat.addEventListener('click', () => {
-                    seat.classList.toggle('selected');
-                });
             }
+            
+            seat.addEventListener('click', () => {
+                if (!seat.classList.contains('occupied')) {
+                    seat.classList.toggle('selected');
+                    updateTotal();
+                }
+            });
+            
             grid.appendChild(seat);
+        }
+
+        // Function to update seat count and total price
+        function updateTotal() {
+            const selectedSeats = document.querySelectorAll('.seat.selected');
+            const selectedCount = selectedSeats.length;
+            countDisplay.innerText = selectedCount;
+            totalDisplay.innerText = selectedCount * ticketPrice;
         }
 
         // Function to book selected seats
         function bookSeats() {
             const selectedSeats = document.querySelectorAll('.seat.selected');
             if (selectedSeats.length === 0) {
-                document.getElementById('message').innerText = "Please select at least one seat.";
-                document.getElementById('message').style.color = "red";
+                messageDisplay.innerText = "Please select at least one seat to book.";
+                messageDisplay.style.color = "red";
                 return;
             }
 
             selectedSeats.forEach(seat => {
                 seat.classList.remove('selected');
                 seat.classList.add('occupied');
-                
-                // Prevent further clicking after booking
-                const newSeat = seat.cloneNode(true);
-                seat.parentNode.replaceChild(newSeat, seat);
+                myBookedSeats.push(seat); // Saving the booked seats to the list
             });
 
-            document.getElementById('message').innerText = "Seats booked successfully!";
-            document.getElementById('message').style.color = "green";
+            const totalPaid = selectedSeats.length * ticketPrice;
+            messageDisplay.innerText = "Success! You paid ₹" + totalPaid + " for " + selectedSeats.length + " seats.";
+            messageDisplay.style.color = "green";
+            updateTotal();
+        }
+
+        // Function to cancel only your booked tickets
+        function cancelTickets() {
+            if (myBookedSeats.length === 0) {
+                messageDisplay.innerText = "You have no booked tickets to cancel.";
+                messageDisplay.style.color = "red";
+                return;
+            }
+
+            myBookedSeats.forEach(seat => {
+                seat.classList.remove('occupied');
+            });
+            
+            const refund = myBookedSeats.length * ticketPrice;
+            messageDisplay.innerText = "Cancelled successfully! ₹" + refund + " has been refunded.";
+            messageDisplay.style.color = "orange";
+            
+            myBookedSeats = []; // Clearing the list after cancellation
+            updateTotal();
         }
     </script>
-
 </body>
 </html>
 
+   
+  
